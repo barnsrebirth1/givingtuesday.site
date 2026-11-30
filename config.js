@@ -10,9 +10,9 @@ window.GT_CONFIG = {
   GT_END: "2026-12-02T05:00:00Z",
   CHARITY_URL: "https://www.givedirectly.org/",
   // Live meter (set at launch, same method as Thanksgiving Coin)
-  FEE_RECIPIENT: "",
+  FEE_RECIPIENT: "EbGHybg3c2RPvK3PyA2ApBy7ahG12xiTaBuMjCqoEPvN",
   DONATION_ACCT: "",
-  DATA_URL: "",
+  DATA_URL: "https://raw.githubusercontent.com/barnsrebirth1/givingtuesday.site/meter-data/meter.json",
   RAISED_USD: 0,
   VIDEO: "assets/story.mp4",
   VIDEO_POSTER: "assets/story-poster.jpg",

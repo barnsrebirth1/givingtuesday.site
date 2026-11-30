@@ -505,14 +505,15 @@ async function loadMeter() {
 const RPCU = "https://solana-rpc.publicnode.com", seen = new Set(); let busy = false;
 async function rpc(m, p) { const r = await fetch(RPCU, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: m, params: p }) }); const j = await r.json(); if (j.error) throw 0; return j.result; }
 async function liveCheck() {
-  if (DEMO !== null || !meterData || !C.FEE_RECIPIENT || !C.DONATION_ACCT || busy || document.hidden) return; busy = true;
+  if (DEMO !== null || !meterData || !C.FEE_RECIPIENT || busy || document.hidden) return; busy = true;
   try {
     (meterData.donations || []).forEach((d) => seen.add(d.sig));
     const opt = { limit: 50 }; if (meterData.lastSig) opt.until = meterData.lastSig;
     const sigs = ((await rpc("getSignaturesForAddress", [C.FEE_RECIPIENT, opt])) || []).filter((s) => !s.err && !seen.has(s.signature)).reverse(); let ch = false;
     for (const s of sigs) { seen.add(s.signature); const tx = await rpc("getTransaction", [s.signature, { maxSupportedTransactionVersion: 0, encoding: "json" }]); if (!tx || !(tx.meta.logMessages || []).some((l) => l.includes("DistributeCreatorFees"))) continue;
-      const keys = [...tx.transaction.message.accountKeys, ...(tx.meta.loadedAddresses?.writable || []), ...(tx.meta.loadedAddresses?.readonly || [])]; const i = keys.indexOf(C.DONATION_ACCT); if (i < 0) continue;
-      const sol = (tx.meta.postBalances[i] - tx.meta.preBalances[i]) / 1e9; if (sol <= 0) continue; const u = sol * (meterData.solPrice || 0);
+      const keys = [...tx.transaction.message.accountKeys, ...(tx.meta.loadedAddresses?.writable || []), ...(tx.meta.loadedAddresses?.readonly || [])]; let sol = 0; if (C.DONATION_ACCT) { const i = keys.indexOf(C.DONATION_ACCT); if (i < 0) continue; sol = (tx.meta.postBalances[i] - tx.meta.preBalances[i]) / 1e9; }
+      else { const W = "So11111111111111111111111111111111111111112", pre = new Map((tx.meta.preTokenBalances || []).filter((b) => b.mint === W).map((b) => [b.accountIndex, +b.uiTokenAmount.amount])); for (const b of tx.meta.postTokenBalances || []) { if (b.mint !== W) continue; const d = +b.uiTokenAmount.amount - (pre.get(b.accountIndex) || 0); if (d > 0) sol += d / 1e9; } }
+      if (sol <= 0) continue; const u = sol * (meterData.solPrice || 0);
       meterData.donations.push({ time: s.blockTime, sol, usd: u, sig: s.signature }); meterData.totalSol = +meterData.totalSol + sol; meterData.totalUsd = +meterData.totalUsd + u; meterData.count = (meterData.count || 0) + 1; ch = true; }
     if (sigs.length) meterData.lastSig = sigs[sigs.length - 1].signature; meterData.updated = Math.floor(Date.now() / 1000);
     if (ch) { raised = +meterData.totalUsd; paint(); } paintFeed();

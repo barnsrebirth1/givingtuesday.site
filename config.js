@@ -1,6 +1,6 @@
 // GivingTuesday Coin site settings. Claude updates CA + live-meter addresses at launch.
 window.GT_CONFIG = {
-  CA: "",
+  CA: "B35sJ2J4Zfsgjam3bfGJZHndgcWLKPZe3P7F9etxpump",
   TICKER: "$GIVE",
   X_URL: "https://x.com/givingtuesdaypf",
   GOAL_USD: 100000,
